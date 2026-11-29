@@ -61,6 +61,27 @@ final class SpyTest extends MockeryTestCase
     /**
      * @throws Throwable
      */
+    public function testItReportsReceivedArgumentsWhenVerificationArgumentsDoNotMatch(): void
+    {
+        $spy = Mockery::spy();
+        $spy->myMethod(2);
+
+        try {
+            $spy->shouldHaveReceived('myMethod')->with(1);
+            self::fail('Expected verification to fail');
+        } catch (InvalidCountException $exception) {
+            self::assertStringContainsString('called 0 times', $exception->getMessage());
+            self::assertStringContainsString(
+                'The method was called with different arguments:',
+                $exception->getMessage()
+            );
+            self::assertStringContainsString('myMethod(2)', $exception->getMessage());
+        }
+    }
+
+    /**
+     * @throws Throwable
+     */
     public function testItVerifiesAMethodWasCalled(): void
     {
         $spy = Mockery::spy();
