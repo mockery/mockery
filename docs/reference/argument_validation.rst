@@ -47,6 +47,18 @@ the arguments using ``===`` (identical) comparison operator. If the argument is
 a primitive, and if it fails the identical comparison, Mockery does a fallback
 to the ``==`` (equals) comparison operator.
 
+To expect the same method twice with different arguments, declare an
+expectation for each argument list. Each ``once()`` applies to its own
+expectation; the calls do not have to occur in declaration order.
+
+.. code-block:: php
+
+    $translator = \Mockery::mock();
+    $translator->shouldReceive('greet')->with('en')->once()->andReturn('Hello');
+    $translator->shouldReceive('greet')->with('fr')->once()->andReturn('Bonjour');
+    $french = $translator->greet('fr');
+    $english = $translator->greet('en');
+
 When matching objects as arguments, Mockery only does the strict ``===``
 comparison, which means only the same ``$object`` will match:
 
