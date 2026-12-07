@@ -31,7 +31,7 @@ jobs:
           composer update --no-interaction --no-progress --ansi
 
       - name: Install StructArmed
-        run: composer require --dev boundwize/structarmed:^0.19 --no-interaction --no-progress --ansi
+        run: composer require --dev boundwize/structarmed:^0.22 --no-interaction --no-progress --ansi
 
       - name: Run StructArmed
         run: vendor/bin/structarmed analyze
