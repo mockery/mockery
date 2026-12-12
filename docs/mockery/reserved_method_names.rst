@@ -17,6 +17,7 @@ Mockery are:
 * ``expects()``
 * ``shouldAllowMockingMethod()``
 * ``shouldIgnoreMissing()``
+* ``shouldDeferMissing()``
 * ``asUndefined()``
 * ``shouldAllowMockingProtectedMethods()``
 * ``makePartial()``
