@@ -37,11 +37,11 @@ use const E_USER_DEPRECATED;
 use function array_is_list;
 use function array_key_exists;
 use function array_merge;
-use function array_search;
+use function array_pop;
 use function array_shift;
-use function array_slice;
 use function count;
 use function current;
+use function end;
 use function func_get_args;
 use function get_class;
 use function in_array;
@@ -590,13 +590,9 @@ class Expectation implements ExpectationInterface
             return $this->_matchArgs($args);
         }
 
-        $lastExpectedArgument = $this->_expectedArgs[$expectedArgsCount - 1];
+        $lastExpectedArgument = end($this->_expectedArgs);
 
         if ($lastExpectedArgument instanceof AndAnyOtherArgs) {
-            $firstCorrespondingKey = array_search($lastExpectedArgument, $this->_expectedArgs, true);
-
-            $args = array_slice($args, 0, $firstCorrespondingKey);
-
             return $this->_matchArgs($args);
         }
 
@@ -1088,6 +1084,7 @@ class Expectation implements ExpectationInterface
 
         if ($reflectionMethod instanceof ReflectionMethod && ! array_is_list($arguments)) {
             $_arguments = [];
+            $andAnyOtherArgs = end($arguments) instanceof AndAnyOtherArgs ? array_pop($arguments) : null;
             foreach ($reflectionMethod->getParameters() as $reflectionParameter) {
                 if ([] === $arguments) {
                     // Avoid over populating argument list
@@ -1103,9 +1100,21 @@ class Expectation implements ExpectationInterface
                     continue;
                 }
 
+                // Mocks lose the named arguments collected by a variadic parameter. With only
+                // the positional ones left here, the expectation would match any of them.
+                if (! $reflectionMethod->isVariadic() && array_key_exists($position, $arguments)) {
+                    $_arguments[$position] = $arguments[$position];
+                    unset($arguments[$position]);
+
+                    continue;
+                }
+
                 if ($reflectionParameter->isDefaultValueAvailable()) {
                     $_arguments[$position] = $reflectionParameter->getDefaultValue();
                 }
+            }
+            if (null !== $andAnyOtherArgs && [] === $arguments) {
+                $_arguments[] = $andAnyOtherArgs;
             }
             $arguments = $_arguments;
         }

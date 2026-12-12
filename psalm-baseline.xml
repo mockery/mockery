@@ -552,12 +552,12 @@
       <code><![CDATA[func_get_args()]]></code>
       <code><![CDATA[func_get_args()]]></code>
     </MixedArgument>
-    <MixedArgumentTypeCoercion>
-      <code><![CDATA[$firstCorrespondingKey]]></code>
-    </MixedArgumentTypeCoercion>
     <MixedAssignment>
       <code><![CDATA[$_arguments[$position]]]></code>
       <code><![CDATA[$_arguments[$position]]]></code>
+      <code><![CDATA[$_arguments[$position]]]></code>
+      <code><![CDATA[$_arguments[]]]></code>
+      <code><![CDATA[$andAnyOtherArgs]]></code>
       <code><![CDATA[$arg]]></code>
       <code><![CDATA[$countValidator]]></code>
       <code><![CDATA[$countValidator]]></code>
@@ -584,9 +584,6 @@
     <NullableReturnStatement>
       <code><![CDATA[$this->_orderNumber]]></code>
     </NullableReturnStatement>
-    <PossiblyFalseArgument>
-      <code><![CDATA[$firstCorrespondingKey]]></code>
-    </PossiblyFalseArgument>
     <PossiblyInvalidFunctionCall>
       <code><![CDATA[current($this->_closureQueue)(...$args)]]></code>
     </PossiblyInvalidFunctionCall>
@@ -3735,6 +3732,8 @@
   </file>
   <file src="tests/Unit/PHP80/Php80LanguageFeaturesTest.php">
     <MixedMethodCall>
+      <code><![CDATA[andReturn]]></code>
+      <code><![CDATA[andReturn]]></code>
       <code><![CDATA[foo]]></code>
       <code><![CDATA[foo]]></code>
       <code><![CDATA[foo]]></code>
@@ -3750,11 +3749,24 @@
       <code><![CDATA[times]]></code>
       <code><![CDATA[times]]></code>
       <code><![CDATA[times]]></code>
+      <code><![CDATA[twice]]></code>
       <code><![CDATA[with]]></code>
+      <code><![CDATA[with]]></code>
+      <code><![CDATA[with]]></code>
+      <code><![CDATA[with]]></code>
+      <code><![CDATA[with]]></code>
+      <code><![CDATA[with]]></code>
+      <code><![CDATA[withAndOthers]]></code>
+      <code><![CDATA[withAndOthers]]></code>
+      <code><![CDATA[withAndOthers]]></code>
     </MixedMethodCall>
     <RedundantCondition>
       <code><![CDATA[assertIsObject]]></code>
     </RedundantCondition>
+    <UndefinedInterfaceMethod>
+      <code><![CDATA[foo]]></code>
+      <code><![CDATA[foo]]></code>
+    </UndefinedInterfaceMethod>
     <UndefinedMethod>
       <code><![CDATA[allows]]></code>
       <code><![CDATA[allows]]></code>
@@ -3763,6 +3775,13 @@
       <code><![CDATA[allows]]></code>
       <code><![CDATA[allows]]></code>
       <code><![CDATA[allows]]></code>
+      <code><![CDATA[allows]]></code>
+      <code><![CDATA[allows]]></code>
+      <code><![CDATA[allows]]></code>
+      <code><![CDATA[allows]]></code>
+      <code><![CDATA[expects]]></code>
+      <code><![CDATA[expects]]></code>
+      <code><![CDATA[expects]]></code>
       <code><![CDATA[expects]]></code>
       <code><![CDATA[shouldHaveReceived]]></code>
       <code><![CDATA[shouldHaveReceived]]></code>
@@ -3772,6 +3791,9 @@
       <code><![CDATA[shouldHaveReceived]]></code>
       <code><![CDATA[shouldHaveReceived]]></code>
       <code><![CDATA[shouldHaveReceived]]></code>
+      <code><![CDATA[shouldHaveReceived]]></code>
+      <code><![CDATA[shouldNotHaveReceived]]></code>
+      <code><![CDATA[shouldNotHaveReceived]]></code>
     </UndefinedMethod>
     <UnusedClass>
       <code><![CDATA[Php80LanguageFeaturesTest]]></code>

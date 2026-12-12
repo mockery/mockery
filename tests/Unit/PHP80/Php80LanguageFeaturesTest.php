@@ -15,6 +15,9 @@ namespace Tests\Unit\PHP80;
 use Iterator;
 use IteratorAggregate;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Mockery\Exception\InvalidCountException;
+use Mockery\Exception\NoMatchingExpectationException;
+use PHP73\TestWithVariadicArguments;
 use PHP80\ArgumentMixedTypeHint;
 use PHP80\ArgumentParentTypeHint;
 use PHP80\ArgumentUnionTypeHint;
@@ -168,6 +171,33 @@ final class Php80LanguageFeaturesTest extends MockeryTestCase
     /**
      * @throws Throwable
      */
+    public function testItCanMockAClassWithNamedArgumentsAndAnyOthers(): void
+    {
+        $mock = mock(MultiArgument::class);
+
+        $mock->expects('foo')->withAndOthers(5, bee: 'x')->twice();
+
+        $mock->foo(5, 'x');
+        $mock->foo(5, 'x', 'y');
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testItCanMockAClassWithPositionalAndNamedArguments(): void
+    {
+        $mock = mock(MultiArgument::class);
+
+        $mock->expects('foo')->with(5, dol: 'x')->andReturn('default in the middle');
+        $mock->expects('bar')->with(1, 'a', bool: true)->andReturn('no defaults');
+
+        self::assertSame('default in the middle', $mock->foo(5, dol: 'x'));
+        self::assertSame('no defaults', $mock->bar(1, 'a', bool: true));
+    }
+
+    /**
+     * @throws Throwable
+     */
     public function testItCanSpyAClassWithANamedArgumentList(): void
     {
         $spy = spy(MultiArgument::class);
@@ -204,6 +234,89 @@ final class Php80LanguageFeaturesTest extends MockeryTestCase
         $spy->foo(...$param);
         $spy->shouldHaveReceived(method: 'foo', args: $param);
         $spy->shouldHaveReceived(method: 'foo', args: [2]);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testItCanSpyAClassWithPositionalAndNamedArguments(): void
+    {
+        $spy = spy(MultiArgument::class);
+
+        $spy->foo(5, dol: 'x');
+
+        $spy->shouldHaveReceived('foo')->with(5, dol: 'x');
+        $spy->shouldNotHaveReceived('foo', [
+            0,
+            'dol' => 'x'
+        ]);
+
+        $this->expectException(InvalidCountException::class);
+
+        $spy->shouldNotHaveReceived('foo', [
+            5,
+            'dol' => 'x'
+        ]);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testItDoesNotIgnoreADefaultValueWhenOtherArgumentsAreAllowed(): void
+    {
+        $mock = mock(MultiArgument::class);
+
+        $mock->allows('foo')->withAndOthers(dol: 'x');
+
+        $this->expectException(NoMatchingExpectationException::class);
+
+        $mock->foo(5, dol: 'x');
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testItDoesNotIgnoreANamedArgumentOfAVariadicMethod(): void
+    {
+        $mock = mock(TestWithVariadicArguments::class);
+
+        $mock->allows('foo')->with('bar', limit: 2);
+        $mock->allows('foo')->withAndOthers('bar', limit: 2);
+
+        $this->expectException(NoMatchingExpectationException::class);
+
+        $mock->foo('bar', limit: 1);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testItDoesNotIgnoreANamedArgumentWithoutAParameter(): void
+    {
+        $mock = mock();
+
+        $mock->allows('foo')->withAndOthers('bar', limit: 2);
+        $mock->allows('foo')->withAndOthers('bar', limit: null);
+
+        $mock->foo('bar', limit: 2);
+
+        $this->expectException(NoMatchingExpectationException::class);
+
+        $mock->foo('bar', limit: 1);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testItDoesNotReplaceAPositionalArgumentWithTheDefaultValue(): void
+    {
+        $mock = mock(MultiArgument::class);
+
+        $mock->allows('foo')->with(5, dol: 'x');
+
+        $this->expectException(NoMatchingExpectationException::class);
+
+        $mock->foo(0, dol: 'x');
     }
 
     /**
