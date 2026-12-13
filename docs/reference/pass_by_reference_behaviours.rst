@@ -82,6 +82,39 @@ preserved:
         \Mockery::resetContainer();
     }
 
+Instance Mocks
+--------------
+
+When using ``overload:``, Mockery cannot inspect the original class because
+it must not be loaded. Calls to undeclared methods go through ``__call()``,
+which receives the argument values. Adding ``&`` to the matcher's parameter
+alone will not update the caller's variable.
+
+Declare the method on an interface with the parameter passed by reference.
+Pass the interface name as the second argument to ``\Mockery::mock()``
+so Mockery can generate the correct method signature.
+
+.. code-block:: php
+
+    interface ResultReader
+    {
+        public function read(&$result);
+    }
+
+    $mock = \Mockery::mock('overload:FileReader', ResultReader::class);
+    $mock->shouldReceive('read')->once()
+        ->with(\Mockery::on(function (&$result) {
+            $result = 'updated';
+            return true;
+        }));
+
+    $reader = new FileReader();
+    $result = 'original';
+    $reader->read($result);
+
+    echo $result; // updated
+    \Mockery::close();
+
 Protected Methods
 -----------------
 
