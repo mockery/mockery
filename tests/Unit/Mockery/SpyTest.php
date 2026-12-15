@@ -159,6 +159,41 @@ final class SpyTest extends MockeryTestCase
     /**
      * @throws Throwable
      */
+    public function testShouldHaveReceivedReportsAMissingCallOfAMethodThatReturnsAFinalClass(): void
+    {
+        $mock = Mockery::mock(HandlesWithFinalResult::class);
+        $mock->shouldReceive('handle')
+            ->andReturn(new FinalResult());
+
+        $mock->handle(1);
+
+        $this->expectException(InvalidCountException::class);
+        $mock->shouldHaveReceived('handle')
+            ->twice();
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function testShouldHaveReceivedVerifiesAMethodThatReturnsAFinalClass(): void
+    {
+        $mock = Mockery::mock(HandlesWithFinalResult::class);
+        $mock->shouldReceive('handle')
+            ->andReturn(new FinalResult());
+
+        $mock->handle(1);
+
+        $mock->shouldHaveReceived('handle')
+            ->with(1)
+            ->once();
+        $mock->shouldHaveReceived()
+            ->handle(1);
+        $mock->shouldNotHaveReceived('handle', [2]);
+    }
+
+    /**
+     * @throws Throwable
+     */
     public function testShouldNotHaveReceivedHigherOrderMessageCallAMethodWithCorrectArgumentsThrowsAnException(): void
     {
         $spy = Mockery::spy();
@@ -180,4 +215,11 @@ final class SpyTest extends MockeryTestCase
         $spy->shouldNotHaveReceived()
             ->foo(456);
     }
+}
+
+final class FinalResult {}
+
+interface HandlesWithFinalResult
+{
+    public function handle(int $id): FinalResult;
 }
