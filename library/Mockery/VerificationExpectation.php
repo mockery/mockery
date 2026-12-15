@@ -23,6 +23,24 @@ class VerificationExpectation extends Expectation
     }
 
     /**
+     * Counts a call that the mock has received.
+     *
+     * Verification only counts the calls, so it does not make a return value for them. Making one would mock
+     * the method's return type, which fails when that type is a final class.
+     *
+     * @return null
+     */
+    #[Override]
+    public function verifyCall(array $args)
+    {
+        $this->validateOrder();
+
+        ++$this->_actualCount;
+
+        return null;
+    }
+
+    /**
      * @return void
      */
     public function clearCountValidators()
